@@ -1,3 +1,4 @@
+import path from "node:path";
 import fs from "node:fs";
 
 import { createApp } from "./app.js";
@@ -13,5 +14,23 @@ try {
   console.error("Check the DB_* values in server/.env and that you ran: npm run migrate");
   process.exit(1);
 }
+
+// React frontend build directory
+const clientDistPath = path.resolve(
+  process.cwd(),
+  "../client/dist"
+);
+
+// Serve React static files
+app.use(express.static(clientDistPath));
+
+// React SPA fallback (Express 5)
+app.get("/{*splat}", (req, res, next) => {
+  if (req.path.startsWith("/api/")) {
+    return next();
+  }
+
+  res.sendFile(path.join(clientDistPath, "index.html"));
+});
 
 createApp().listen(config.port, () => console.log(`Scamenu API listening on http://localhost:${config.port}`));

@@ -1,4 +1,3 @@
-
 import fs from "node:fs";
 
 import { createApp } from "./app.js";
@@ -23,10 +22,8 @@ try {
   process.exit(1);
 }
 
-// Create Express application
 const app = createApp();
 
-// Start server
 app.listen(config.port, () => {
   console.log(`Scamenu running on port ${config.port}`);
 });

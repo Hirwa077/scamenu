@@ -4,13 +4,21 @@ import { config } from "./config.js";
 
 // TINYINT(1) columns are booleans in the API, as they were in the original Postgres app.
 // DECIMAL columns come back as numbers. All sessions run in UTC.
+
 export const pool: Pool = mysql.createPool({
   ...config.db,
+
+  // Required for secure TiDB Cloud connections
+  ssl: {
+    minVersion: "TLSv1.2",
+  },
+
   waitForConnections: true,
   connectionLimit: 10,
   charset: "utf8mb4",
   timezone: "Z",
   decimalNumbers: true,
+
   typeCast(field, next) {
     if (field.type === "TINY" && field.length === 1) {
       const v = field.string();
@@ -19,6 +27,7 @@ export const pool: Pool = mysql.createPool({
     return next();
   },
 });
+
 
 pool.pool.on("connection", (conn) => {
   conn.query("SET time_zone = '+00:00'");

@@ -1,3 +1,4 @@
+
 import path from "node:path";
 import fs from "node:fs";
 
@@ -10,10 +11,21 @@ fs.mkdirSync(config.uploadDir, { recursive: true });
 try {
   await pool.query("SELECT 1");
 } catch (e) {
-  console.error(`Could not reach MySQL at ${config.db.host}:${config.db.port} (database "${config.db.database}"): ${e instanceof Error ? e.message : e}`);
-  console.error("Check the DB_* values in server/.env and that you ran: npm run migrate");
+  console.error(
+    `Could not reach MySQL at ${config.db.host}:${config.db.port} (database "${config.db.database}"): ${
+      e instanceof Error ? e.message : e
+    }`
+  );
+
+  console.error(
+    "Check the DB_* environment variables and run: npm run migrate"
+  );
+
   process.exit(1);
 }
+
+// Create Express application
+const app = createApp();
 
 // React frontend build directory
 const clientDistPath = path.resolve(
@@ -22,9 +34,9 @@ const clientDistPath = path.resolve(
 );
 
 // Serve React static files
-app.use(express.static(clientDistPath));
+app.use((await import("express")).default.static(clientDistPath));
 
-// React SPA fallback (Express 5)
+// React SPA fallback
 app.get("/{*splat}", (req, res, next) => {
   if (req.path.startsWith("/api/")) {
     return next();
@@ -33,4 +45,7 @@ app.get("/{*splat}", (req, res, next) => {
   res.sendFile(path.join(clientDistPath, "index.html"));
 });
 
-createApp().listen(config.port, () => console.log(`Scamenu API listening on http://localhost:${config.port}`));
+// Start server
+app.listen(config.port, () => {
+  console.log(`Scamenu running on port ${config.port}`);
+});

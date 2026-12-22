@@ -1,5 +1,4 @@
 
-import path from "node:path";
 import fs from "node:fs";
 
 import { createApp } from "./app.js";
@@ -18,7 +17,7 @@ try {
   );
 
   console.error(
-    "Check the DB_* environment variables and run: npm run migrate"
+    "Check your DB_* environment variables and run: npm run migrate"
   );
 
   process.exit(1);
@@ -26,24 +25,6 @@ try {
 
 // Create Express application
 const app = createApp();
-
-// React frontend build directory
-const clientDistPath = path.resolve(
-  process.cwd(),
-  "../client/dist"
-);
-
-// Serve React static files
-app.use((await import("express")).default.static(clientDistPath));
-
-// React SPA fallback
-app.get("/{*splat}", (req, res, next) => {
-  if (req.path.startsWith("/api/")) {
-    return next();
-  }
-
-  res.sendFile(path.join(clientDistPath, "index.html"));
-});
 
 // Start server
 app.listen(config.port, () => {

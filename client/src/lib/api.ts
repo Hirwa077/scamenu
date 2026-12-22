@@ -95,17 +95,20 @@ export const http = {
     request<T>(endpoint),
 
   post: <T>(endpoint: string, body?: unknown) =>
-    request<T>(endpoint, {
-      method: "POST",
-      body: body === undefined ? undefined : JSON.stringify(body),
-    }),
-
-  patch: <T>(endpoint: string, body?: unknown) =>
-    request<T>(endpoint, {
-      method: "PATCH",
-      body: body === undefined ? undefined : JSON.stringify(body),
-    }),
-
+  request<T>(
+    endpoint,
+    body === undefined
+      ? { method: "POST" }
+      : { method: "POST", body: JSON.stringify(body) }
+  ),
+  
+ patch: <T>(endpoint: string, body?: unknown) =>
+  request<T>(
+    endpoint,
+    body === undefined
+      ? { method: "PATCH" }
+      : { method: "PATCH", body: JSON.stringify(body) }
+  ),
   delete: <T>(endpoint: string) =>
     request<T>(endpoint, { method: "DELETE" }),
 };
